@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rentify Dashboard | Manage & Earn</title>
+
+<style>
+:root {
+    --primary:#6366f1;
+    --primary-dark:#4f46e5;
+    --bg:#f8fafc;
+    --white:#ffffff;
+    --text-main:#0f172a;
+    --text-muted:#64748b;
+    --accent:#10b981;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Inter',sans-serif}
+body{background:var(--bg);color:var(--text-main);min-height:100vh}
+
+/* Sidebar */
+nav{
+    width:260px;background:var(--white);border-right:1px solid #e2e8f0;
+    padding:30px 20px;position:fixed;height:100vh;display:flex;flex-direction:column
+}
+.logo{font-size:1.5rem;font-weight:800;margin-bottom:40px}
+.logo span{color:var(--primary)}
+.nav-links{list-style:none;flex-grow:1}
+.nav-links li{margin-bottom:10px}
+.nav-links a{
+    text-decoration:none;color:var(--text-muted);
+    padding:12px 15px;border-radius:10px;display:block;font-weight:500
+}
+.nav-links a.active,.nav-links a:hover{background:#f1f5f9;color:var(--primary)}
+
+/* Layout */
+main{margin-left:260px;padding:40px}
+header{margin-bottom:30px}
+
+/* Stats */
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:40px}
+.stat-card{
+    background:#fff;padding:25px;border-radius:20px;
+    box-shadow:0 4px 6px rgba(0,0,0,.05)
+}
+.stat-card h3{font-size:.85rem;color:var(--text-muted);margin-bottom:10px}
+.stat-card .value{font-size:1.8rem;font-weight:700}
+
+/* Items */
+.items-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+    gap:20px
+}
+.item-card{
+    background:#fff;border-radius:18px;border:1px solid #f1f5f9;
+    overflow:hidden;display:flex;flex-direction:column;
+    transition:.3s
+}
+.item-card:hover{transform:translateY(-5px);box-shadow:0 10px 15px rgba(0,0,0,.1)}
+.item-card.hidden{display:none}
+
+.item-img{height:200px;background:#e2e8f0}
+.item-img img{width:100%;height:100%;object-fit:cover}
+.item-info{padding:15px}
+.item-info h4{color:var(--primary);margin-bottom:8px}
+.item-info div{display:flex;justify-content:space-between}
+.price{color:#e11d48;font-weight:700}
+
+.btn-add{
+    background:var(--primary);color:#fff;border:none;
+    padding:10px 16px;border-radius:10px;
+    cursor:pointer;font-weight:600;margin-top:12px
+}
+
+/* Cart */
+.cart-toggle{
+    position:fixed;
+    bottom:25px;
+    right:25px;
+    background:var(--primary);
+    color:#fff;
+    padding:14px 22px;
+    border-radius:14px;
+    cursor:pointer;
+    z-index:90;
+    font-weight:700;
+    box-shadow:0 10px 20px rgba(0,0,0,.15);
+    display:flex;
+    align-items:center;
+    gap:8px;
+}
+
+#cart-panel{
+    position:fixed;right:-350px;top:0;
+    width:320px;height:100%;
+    background:#fff;box-shadow:-5px 0 15px rgba(0,0,0,.1);
+    z-index:100;transition:.4s;
+    padding:25px;display:flex;flex-direction:column
+}
+#cart-panel.open{right:0}
+.cart-header{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-bottom:10px
+}
+.cart-item{
+    display:flex;justify-content:space-between;
+    padding:15px 0;border-bottom:1px solid #f1f5f9
+}
+.cart-btn-remove{border:none;background:none;color:#e11d48;cursor:pointer}
+
+/* Payment Modal */
+#payment-modal{
+    display:none;position:fixed;inset:0;
+    background:rgba(0,0,0,.6);
+    z-index:200;justify-content:center;align-items:center
+}
+.payment-modal-content{
+    background:#fff;padding:30px;border-radius:18px;
+    width:400px;max-width:90%
+}
+.payment-option{
+    padding:15px;border:1px solid #e5e7eb;
+    border-radius:12px;margin-bottom:15px;
+    cursor:pointer;background:var(--bg);font-weight:600
+}
+.payment-option:hover{background:var(--primary);color:#fff}
+
+footer{
+    margin-left:260px;padding:20px;
+    text-align:center;background:#fff;border-top:1px solid #e2e8f0
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+    <div class="logo">Rent<span>ify</span></div>
+    <ul class="nav-links">
+        <li><a class="active">🏠 Dashboard</a></li>
+        <li><a href="./My-items.html">📦 My Items</a></li>
+        <li><a href="./browse-items.html">🔍 Browse Items</a></li>
+        <li><a href="#">💬 <span>Messages</span></a></li>
+        <li><a href="#">⚙️ <span>Settings</span></a></li>
+    </ul>
+</nav>
+
+<div class="cart-toggle" onclick="toggleCart()">🛒 Cart (<span id="cart-count">0</span>)</div>
+
+<div id="cart-panel">
+    <div class="cart-header">
+        <h3>Rental Cart</h3>
+        <button onclick="closeCart()" style="border:none;background:none;font-size:20px;cursor:pointer">✖</button>
+    </div>
+
+    <div id="cart-items"></div>
+    <p id="cart-empty" style="text-align:center;color:var(--text-muted)">Cart is empty</p>
+
+    <button id="checkout-btn"
+        style="display:none;margin-top:auto;padding:15px;
+        background:var(--accent);color:#fff;border:none;
+        border-radius:12px;font-weight:700;cursor:pointer">
+        Proceed to Rent
+    </button>
+</div>
+
+<main>
+
+<div class="stats-grid">
+    <div class="stat-card"><h3>Total Earnings</h3><div class="value">₹12,450</div></div>
+    <div class="stat-card"><h3>Active Rentals</h3><div class="value">04</div></div>
+    <div class="stat-card"><h3>Trust Score</h3><div class="value">4.9/5</div></div>
+</div>
+
+<h2>Recommended for you</h2>  <br><br>
+
+<div class="items-grid">
+
+<!-- FIRST TWO ITEMS -->
+<div class="item-card">
+    <div class="item-img"><img src="./img of index items/Sony Alpha A7 III.jpg"></div>
+    <div class="item-info">
+        <h4>Sony Alpha A7 III</h4>
+        <div><span class="price">₹1200/day</span><span>1.2 km</span></div>
+        <button class="btn-add" onclick="addToCart(1,'Sony Alpha A7 III',1200)">Add to Cart</button>
+    </div>
+</div>
+
+<div class="item-card">
+    <div class="item-img"><img src="./img of index items/Electric Guitar.jpg"></div>
+    <div class="item-info">
+        <h4>Electric Guitar</h4>
+        <div><span class="price">₹450/day</span><span>0.8 km</span></div>
+        <button class="btn-add" onclick="addToCart(2,'Electric Guitar',450)">Add to Cart</button>
+    </div>
+</div>
+
+<!-- Item 3 -->
+  <div class="item-card"> 
+    <div class="item-img"><img src="./img of index items/Designer Saree.jpg" alt="Saree"></div> 
+    <div class="item-info"> 
+        <h4>Designer Saree</h4> 
+        <div><span class="price">₹800/day</span><span>2.5 km</span></div> 
+        <button class="btn-add" onclick="addToCart(3,'Designer Saree',800)">Add to Cart</button> 
+    </div> 
+</div> 
+
+<!-- Item 4 --> 
+ <div class="item-card"> 
+    <div class="item-img"><img src="./img of index items/Power Drill Kit.jpg" alt="Drill"></div> 
+    <div class="item-info"> 
+        <h4>Power Drill Kit</h4> 
+        <div><span class="price">₹150/day</span><span>0.4 km</span></div> 
+        <button class="btn-add" onclick="addToCart(4,'Power Drill Kit',150)">Add to Cart</button> 
+    </div> 
+</div>
+
+
+</div>
+</main>
+
+<footer>Copyright © 2026 Rentify Pvt Ltd. All rights reserved.</footer>
+
+<!-- PAYMENT MODAL -->
+<div id="payment-modal">
+    <div class="payment-modal-content">
+        <h3>Select Payment Method</h3><br>
+        <div class="payment-option" onclick="completeRental('Card')">💳 Card</div>
+        <div class="payment-option" onclick="completeRental('UPI')">📱 UPI</div>
+        <div class="payment-option" onclick="completeRental('Wallet')">💼 Wallet</div>
+    </div>
+</div>
+
+<script>
+let cart = JSON.parse(localStorage.getItem('rentify_cart')) || [];
+
+function toggleCart(){
+    document.getElementById('cart-panel').classList.toggle('open');
+}
+function closeCart(){
+    document.getElementById('cart-panel').classList.remove('open');
+}
+
+function addToCart(id,name,price){
+    cart.push({id,name,price});
+    saveCart();
+    renderCart();
+    document.getElementById('cart-panel').classList.add('open');
+}
+
+function removeFromCart(i){
+    cart.splice(i,1);
+    saveCart();
+    renderCart();
+}
+
+function saveCart(){
+    localStorage.setItem('rentify_cart',JSON.stringify(cart));
+}
+
+function renderCart(){
+    const box=document.getElementById('cart-items');
+    const empty=document.getElementById('cart-empty');
+    const count=document.getElementById('cart-count');
+    const btn=document.getElementById('checkout-btn');
+
+    box.innerHTML="";
+    count.textContent=cart.length;
+
+    if(!cart.length){
+        empty.style.display="block";
+        btn.style.display="none";
+        return;
+    }
+
+    empty.style.display="none";
+    btn.style.display="block";
+
+    cart.forEach((i,x)=>{
+        box.innerHTML+=`
+        <div class="cart-item">
+            <div><b>${i.name}</b><br>₹${i.price}/day</div>
+            <button class="cart-btn-remove" onclick="removeFromCart(${x})">Remove</button>
+        </div>`;
+    });
+}
+
+document.getElementById('checkout-btn').onclick=()=>{
+    document.getElementById('payment-modal').style.display="flex";
+    closeCart();
+}
+
+function completeRental(method){
+    alert("Payment successful via "+method);
+    cart=[];
+    saveCart();
+    renderCart();
+    document.getElementById('payment-modal').style.display="none";
+}
+
+renderCart();
+</script>
+
+</body>
+</html>

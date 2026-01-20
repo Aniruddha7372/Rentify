@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rentify</title>
+    <style>
+        :root {
+            --brand-primary: #6366f1; 
+            --brand-dark: #1e1b4b;
+            --accent-green: #10b981;
+            --glass-bg: rgba(255, 255, 255, 0.95);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #e0e7ff 0%, #f3f4f6 100%);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: var(--glass-bg);
+            width: 100%;
+            max-width: 420px;
+            padding: 40px;
+            border-radius: 28px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .header { text-align: center; margin-bottom: 32px; }
+        .logo { font-size: 2rem; font-weight: 800; color: var(--brand-dark); letter-spacing: -1px; margin-bottom: 8px; }
+        .logo span { color: var(--brand-primary); }
+        .header p { color: #64748b; font-size: 0.95rem; }
+
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--brand-dark); margin-bottom: 8px; margin-left: 4px; }
+
+        .phone-container { display: flex; gap: 10px; }
+        .country-code { background: #f1f5f9; border: 2px solid #e2e8f0; padding: 12px; border-radius: 12px; font-weight: 600; color: #475569; }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.2s;
+            outline: none;
+        }
+
+        input:focus { border-color: var(--brand-primary); box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1); }
+
+        /* Hidden OTP Area */
+        #otp-area { display: none; margin-top: 10px; }
+        
+        /* Message styling */
+        #sent-status { 
+            display: none; 
+            font-size: 0.85rem; 
+            color: var(--accent-green); 
+            background: #ecfdf5; 
+            padding: 10px; 
+            border-radius: 8px; 
+            margin-bottom: 15px; 
+            font-weight: 500;
+        }
+
+        .btn-main {
+            width: 100%;
+            background: var(--brand-primary);
+            color: white;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-main:hover { background: #4f46e5; transform: translateY(-1px); }
+
+        .divider { display: flex; align-items: center; text-align: center; margin: 25px 0; color: #94a3b8; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; }
+        .divider::before, .divider::after { content: ''; flex: 1; border-bottom: 1px solid #e2e8f0; }
+        .divider::before { margin-right: 15px; } .divider::after { margin-left: 15px; }
+
+        .social-login { display: flex; gap: 12px; margin-bottom: 25px; }
+        .social-btn { flex: 1; padding: 12px; border: 1px solid #e2e8f0; border-radius: 12px; background: white; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+        .footer-note { text-align: center; font-size: 0.8rem; color: #64748b; }
+
+        @media (max-width: 480px) { .container { padding: 30px 20px; border-radius: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; } }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1 class="logo">Rent<span>ify</span></h1>
+            <p>Access what you need, lend what you don't.</p>
+        </div>
+
+        <div id="sent-status"></div>
+
+        <form id="authForm">
+            <!-- Step 1: Phone -->
+            <div id="phone-area" class="input-group">
+                <label>Phone Number</label>
+                <div class="phone-container">
+                    <div class="country-code">+91</div>
+                    <input type="tel" id="phoneInput" placeholder="Enter Valid No." maxlength="10">
+                </div>
+            </div>
+
+            <!-- Step 2: OTP -->
+            <div id="otp-area" class="input-group">
+                <label>Verification Code</label>
+                <input type="text" id="otpInput" placeholder="Enter 6-digit OTP" maxlength="6" style="text-align: center; font-weight: bold; letter-spacing: 4px;">
+            </div>
+
+            <button type="submit" id="submitBtn" class="btn-main">Continue with OTP</button>
+        </form>
+
+        <div class="divider">Or secure login with</div>
+
+        <div class="social-login">
+            <button class="social-btn"><img src="./g logo.jpg" width="18"></button>
+            <button class="social-btn"><img src="./w logo.png" width="18"></button>
+        </div>
+
+        <div class="footer-note">
+            🛡️ Secure Community Verification (2026)
+        </div>
+    </div>
+
+    <script>
+        const authForm = document.getElementById('authForm');
+        const phoneArea = document.getElementById('phone-area');
+        const otpArea = document.getElementById('otp-area');
+        const submitBtn = document.getElementById('submitBtn');
+        const phoneInput = document.getElementById('phoneInput');
+        const statusBox = document.getElementById('sent-status');
+
+        let isOtpSent = false;
+
+        authForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            if (!isOtpSent) {
+                const phoneNumber = phoneInput.value;
+                
+                if (phoneNumber.length === 10) {
+                    submitBtn.innerText = "Processing...";
+                    
+                    setTimeout(() => {
+                        // Display the message with the entered number
+                        statusBox.innerHTML = `✅ OTP has been sent to <b>+91 ${phoneNumber}</b>`;
+                        statusBox.style.display = 'block';
+                        
+                        // Switch UI
+                        phoneArea.style.display = 'none';
+                        otpArea.style.display = 'block';
+                        submitBtn.innerText = "Verify & Join Rentify";
+                        submitBtn.style.background = "#10b981";
+                        isOtpSent = true;
+                    }, 800);
+                } else {
+                    alert("Please enter a valid 10-digit number.");
+                }
+            } else {
+                const otpVal = document.getElementById('otpInput').value;
+                if (otpVal.length === 6) {
+                    alert("Welcome to the Rentify community!");
+                    location.reload();
+                } else {
+                    alert("Please enter the 6-digit code.");
+                }
+            }
+        });
+    </script>
+
+</body>
+</html>

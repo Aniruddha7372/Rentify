@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Items | Rentify 2026</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --bg: #f8fafc;
+            --white: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --accent: #10b981;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, sans-serif; }
+        body { background-color: var(--bg); color: var(--text-main); min-height: 100vh; overflow-x: hidden; }
+
+        /* Sidebar Navigation */
+        nav {
+            width: 260px;
+            background: var(--white);
+            border-right: 1px solid #e2e8f0;
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 10;
+        }
+
+        .logo { font-size: 1.5rem; font-weight: 800; color: var(--text-main); margin-bottom: 40px; }
+        .logo span { color: var(--primary); }
+
+        .nav-links { list-style: none; flex-grow: 1; }
+        .nav-links li { margin-bottom: 10px; }
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-muted);
+            padding: 12px 15px;
+            border-radius: 10px;
+            display: block;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+        .nav-links a.active, .nav-links a:hover { background: #f1f5f9; color: var(--primary); }
+
+        /* Layout */
+        main { margin-left: 260px; padding: 40px; display: flex; gap: 30px; }
+
+        .filter-sidebar {
+            width: 280px;
+            flex-shrink: 0;
+            background: var(--white);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            height: fit-content;
+            position: sticky;
+            top: 40px;
+        }
+
+        .filter-sidebar h3 { margin-bottom: 25px; color: var(--text-main); font-size: 1.1rem; }
+        .filter-group { margin-bottom: 25px; }
+        .filter-group label { display: block; margin-bottom: 10px; font-weight: 600; color: var(--text-muted); font-size: 0.85rem; }
+        .filter-group select, .filter-group input[type="range"] { width: 100%; border-radius: 8px; font-size: 0.9rem; }
+        .filter-group select { padding: 10px; border: 1px solid #e2e8f0; cursor: pointer; outline: none; }
+
+        /* Results Area */
+        .results-area { flex-grow: 1; }
+        .results-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .results-count { font-size: 1.5rem; font-weight: 700; }
+        .sort-by select { padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0; font-size: 0.9rem; outline: none; cursor: pointer; }
+
+        /* Items Grid */
+        .items-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 25px; }
+        .item-card {
+            background: var(--white);
+            border-radius: 18px;
+            overflow: hidden;
+            border: 1px solid #f1f5f9;
+            transition: 0.3s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            display: flex;
+            flex-direction: column;
+        }
+        .item-card:hover { transform: translateY(-5px); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+        .item-img { height: 180px; background: #e2e8f0; }
+        .item-img img { width: 100%; height: 100%; object-fit: cover; }
+        .item-info { padding: 20px; flex-grow: 1; display: flex; flex-direction: column; }
+        .item-info h4 { font-size: 1.05rem; margin-bottom: 5px; }
+        .item-rating { font-size: 0.8rem; color: #f59e0b; margin-bottom: 10px; display: block; }
+        .item-meta { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
+        .price { color: #e11d48; font-weight: 700; }
+        .dist { font-size: 0.8rem; color: var(--text-muted); }
+
+        /* Add to Cart Button */
+        .btn-add {
+            width: 100%;
+            margin-top: 15px;
+            padding: 10px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-add:hover { background: var(--primary-dark); }
+
+        /* Cart Drawer */
+        #cart-panel {
+            position: fixed;
+            right: -350px;
+            top: 0;
+            width: 320px;
+            height: 100%;
+            background: var(--white);
+            box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+            z-index: 100;
+            transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+        }
+        #cart-panel.open { right: 0; }
+        .cart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .cart-items-container { flex-grow: 1; overflow-y: auto; }
+        .cart-item { display: flex; justify-content: space-between; padding: 15px 0; border-bottom: 1px solid #f1f5f9; }
+        .cart-btn-remove { color: #e11d48; border: none; background: none; cursor: pointer; font-size: 0.8rem; }
+        
+        .cart-toggle{
+    position:fixed;
+    bottom:25px;
+    right:25px;
+    background:var(--primary);
+    color:#fff;
+    padding:14px 22px;
+    border-radius:14px;
+    cursor:pointer;
+    z-index:90;
+    font-weight:700;
+    box-shadow:0 10px 20px rgba(0,0,0,.15);
+    display:flex;
+    align-items:center;
+    gap:8px;
+}
+
+
+        /* Payment Modal */
+        #payment-modal {
+            display: none; /* Managed by JS to flex/none */
+            position: fixed;
+            z-index: 200;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .payment-modal-content {
+            background-color: var(--white);
+            padding: 30px;
+            border-radius: 15px;
+            width: 400px;
+            max-width: 90%;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        .payment-option {
+            padding: 15px; border: 1px solid #ddd; border-radius: 10px; margin-bottom: 15px; cursor: pointer; transition: 0.2s; background: var(--bg);
+        }
+        .payment-option:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+
+        footer { margin-left: 260px; padding: 20px; text-align: center; border-top: 1px solid #e2e8f0; background: var(--white); }
+
+        @media (max-width: 1024px) {
+            nav { width: 80px; }
+            nav .logo span, nav .nav-links span { display: none; }
+            main { margin-left: 80px; flex-direction: column; }
+            footer { margin-left: 80px; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">Rent<span>ify</span></div>
+        <ul class="nav-links">
+            <li><a href="./index.html">🏠 <span>Dashboard</span></a></li>
+            <li><a href="./My-items.html">📦 <span>My Items</span></a></li>
+            <li><a href="#" class="active">🔍 <span>Browse Items</span></a></li>
+            <li><a href="#">💬 <span>Messages</span></a></li>
+            <li><a href="#">⚙️ <span>Settings</span></a></li>
+        </ul>
+    </nav>
+
+    <div class="cart-toggle" onclick="toggleCart()">🛒 Cart (<span id="cart-count">0</span>)</div>
+
+    <div id="cart-panel">
+        <div class="cart-header">
+            <h3>Rental Cart</h3>
+            <button onclick="toggleCart()" style="border:none; background:none; font-size:1.5rem; cursor:pointer;">&times;</button>
+        </div>
+        <div id="cart-items" class="cart-items-container"></div>
+        <div id="cart-empty" style="text-align:center; color:var(--text-muted); margin-top:40px;">Your cart is empty</div>
+        <button id="checkout-btn" style="display:none; width:100%; padding:15px; background:var(--accent); color:white; border:none; border-radius:12px; margin-top:30px; font-weight:700; cursor:pointer;">Proceed to Rent</button>
+    </div>
+    
+    <!-- Payment Modal Overlay -->
+    
+            
+          <div id="payment-modal">
+    <div class="payment-modal-content">
+        <h3>Select Payment Method</h3><br>
+        <div class="payment-option" onclick="completeRental('Card')">💳 Card</div>
+        <div class="payment-option" onclick="completeRental('UPI')">📱 UPI</div>
+        <div class="payment-option" onclick="completeRental('Wallet')">💼 Wallet</div>
+    </div>
+</div>
+            
+           
+        </div>
+    </div>
+
+
+    <main>
+        <aside class="filter-sidebar">
+            <h3>Filter Results</h3>
+            <div class="filter-group">
+                <label>Category</label>
+                <select id="category-filter">
+                    <option value="All">All Categories</option>
+                    <option value="Adventure">Adventure/Sports</option>
+                    <option value="Electronics">Electronics</option>
+                    <option value="Travel">Travel</option>
+                    <option value="Home">Home Appliances</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label id="price-label">Max Price: ₹5000</label>
+                <input type="range" id="price-filter" min="100" max="5000" value="5000" step="100">
+            </div>
+            <div class="filter-group">
+                <label id="dist-label">Max Distance: 50km</label>
+                <input type="range" id="dist-filter" min="1" max="50" value="50" step="1">
+            </div>
+        </aside>
+
+        <section class="results-area">
+            <header class="results-header">
+                <div class="results-count" id="count-text">6 Items Found</div>
+                <div class="sort-by">
+                    <select id="sort-select">
+                        <option value="recommended">Recommended</option>
+                        <option value="low">Price: Low to High</option>
+                        <option value="close">Closest First</option>
+                        <option value="rating">Highest Rated</option>
+                    </select>
+                </div>
+            </header>
+
+            <div class="items-grid" id="items-grid">
+                <!-- Item Card 1 -->
+                <div class="item-card" data-id="1" data-cat="Adventure" data-price="900" data-dist="2.1" data-rate="4.8">
+                    <div class="item-img"><img src="./img of browse items/Inflatable 2-Person Kayak.jpg" alt="Kayak"></div>
+                    <div class="item-info">
+                        <h4>2-Person Kayak</h4>
+                        <span class="item-rating">★ 4.8</span>
+                        <div class="item-meta"><span class="price">₹900/day</span><span class="dist">2.1 km</span></div>
+                        <button class="btn-add" onclick="addToCart(1, '2-Person Kayak', 900)">Add to Cart</button>
+                    </div>
+                </div>
+
+                <!-- Item Card 2 -->
+                <div class="item-card" data-id="2" data-cat="Electronics" data-price="1500" data-dist="0.9" data-rate="4.5">
+                    <div class="item-img"><img src="./img of browse items/Portable 4K Projector.jpg" alt="Projector"></div>
+                    <div class="item-info">
+                        <h4>4K Projector</h4>
+                        <span class="item-rating">★ 4.5</span>
+                        <div class="item-meta"><span class="price">₹1500/day</span><span class="dist">0.9 km</span></div>
+                        <button class="btn-add" onclick="addToCart(2, '4K Projector', 1500)">Add to Cart</button>
+                    </div>
+                </div>
+
+                <!-- Item Card 3 -->
+                <div class="item-card" data-id="3" data-cat="Home" data-price="400" data-dist="4.5" data-rate="4.2">
+                    <div class="item-img"><img src="./img of browse items/Espresso Machine.jpg" alt="Coffee"></div>
+                    <div class="item-info">
+                        <h4>Espresso Machine</h4>
+                        <span class="item-rating">★ 4.2</span>
+                        <div class="item-meta"><span class="price">₹400/day</span><span class="dist">4.5 km</span></div>
+                        <button class="btn-add" onclick="addToCart(3, 'Espresso Machine', 400)">Add to Cart</button>
+                    </div>
+                </div>
+
+                <!-- Item Card 4 -->
+                <div class="item-card" data-id="4" data-cat="Travel" data-price="200" data-dist="0.5" data-rate="4.9">
+                    <div class="item-img"><img src="./img of browse items/Large Travel Suitcase.jpg" alt="Suitcase"></div>
+                    <div class="item-info">
+                        <h4>Travel Suitcase</h4>
+                        <span class="item-rating">★ 4.9</span>
+                        <div class="item-meta"><span class="price">₹200/day</span><span class="dist">0.5 km</span></div>
+                        <button class="btn-add" onclick="addToCart(4, 'Travel Suitcase', 200)">Add to Cart</button>
+                    </div>
+                </div>
+
+                <!-- Item Card 5 -->
+                <div class="item-card" data-id="5" data-cat="Adventure" data-price="350" data-dist="3.0" data-rate="4.0">
+                    <div class="item-img"><img src="./img of browse items/Premium 4-Person Tent.jpg" alt="Tent"></div>
+                    <div class="item-info">
+                        <h4>4-Person Tent</h4>
+                        <span class="item-rating">★ 4.0</span>
+                        <div class="item-meta"><span class="price">₹350/day</span><span class="dist">3.0 km</span></div>
+                        <button class="btn-add" onclick="addToCart(5, '4-Person Tent', 350)">Add to Cart</button>
+                    </div>
+                </div>
+
+                <!-- Item Card 6 -->
+                <div class="item-card" data-id="6" data-cat="Electronics" data-price="1100" data-dist="1.8" data-rate="4.7">
+                    <div class="item-img"><img src="./img of browse items/Canon EOS R6 DSLR.jpg" alt="Camera"></div>
+                    <div class="item-info">
+                        <h4>Canon EOS R6</h4>
+                        <span class="item-rating">★ 4.7</span>
+                        <div class="item-meta"><span class="price">₹1100/day</span><span class="dist">1.8 km</span></div>
+                        <button class="btn-add" onclick="addToCart(6, 'Canon EOS R6', 1100)">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer><p class="Copyright">Copyright © 2026 Rentify Pvt Ltd. All rights reserved.</p></footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const grid = document.getElementById('items-grid');
+            const allItems = Array.from(grid.getElementsByClassName('item-card'));
+            const categoryFtr = document.getElementById('category-filter');
+            const priceFtr = document.getElementById('price-filter');
+            const distFtr = document.getElementById('dist-filter');
+            const sortSel = document.getElementById('sort-select');
+            const checkoutBtn = document.getElementById('checkout-btn');
+            const paymentModal = document.getElementById('payment-modal');
+
+            // --- FILTER & SORT LOGIC ---
+            function updateUI() {
+                const cat = categoryFtr.value;
+                const pr = parseFloat(priceFtr.value);
+                const ds = parseFloat(distFtr.value);
+                const sort = sortSel.value;
+
+                document.getElementById('price-label').textContent = `Max Price: ₹${pr}`;
+                document.getElementById('dist-label').textContent = `Max Distance: ${ds}km`;
+
+                let filtered = allItems.filter(item => {
+                    const matchCat = cat === "All" || item.dataset.cat === cat;
+                    const matchPr = parseFloat(item.dataset.price) <= pr;
+                    const matchDs = parseFloat(item.dataset.dist) <= ds;
+                    return matchCat && matchPr && matchDs;
+                });
+
+                filtered.sort((a, b) => {
+                    if (sort === 'low') return a.dataset.price - b.dataset.price;
+                    if (sort === 'close') return a.dataset.dist - b.dataset.dist;
+                    if (sort === 'rating') return b.dataset.rate - a.dataset.rate;
+                    return 0;
+                });
+
+                grid.innerHTML = "";
+                filtered.forEach(el => grid.appendChild(el));
+                document.getElementById('count-text').textContent = `${filtered.length} Items Found`;
+                if(filtered.length === 0) grid.innerHTML = "<p style='grid-column:1/-1; text-align:center; padding:50px;'>No matching items.</p>";
+            }
+
+            [categoryFtr, priceFtr, distFtr, sortSel].forEach(el => el.addEventListener('input', updateUI));
+
+            // --- CART LOGIC ---
+            let cart = JSON.parse(localStorage.getItem('rentify_cart')) || [];
+
+            window.toggleCart = () => {
+                document.getElementById('cart-panel').classList.toggle('open');
+            };
+
+            window.addToCart = (id, name, price) => {
+                cart.push({ id, name, price });
+                saveCart();
+                renderCart();
+                // Open cart only if it's not already open
+                if(!document.getElementById('cart-panel').classList.contains('open')) toggleCart();
+            };
+
+            window.removeFromCart = (index) => {
+                cart.splice(index, 1);
+                saveCart();
+                renderCart();
+            };
+
+            function saveCart() {
+                localStorage.setItem('rentify_cart', JSON.stringify(cart));
+            }
+
+            function renderCart() {
+                const container = document.getElementById('cart-items');
+                const emptyMsg = document.getElementById('cart-empty');
+                const countEl = document.getElementById('cart-count');
+
+                countEl.textContent = cart.length;
+                container.innerHTML = "";
+                
+                if (cart.length === 0) {
+                    emptyMsg.style.display = "block";
+                    checkoutBtn.style.display = "none";
+                } else {
+                    emptyMsg.style.display = "none";
+                    checkoutBtn.style.display = "block";
+                    cart.forEach((item, index) => {
+                        const div = document.createElement('div');
+                        div.className = "cart-item";
+                        div.innerHTML = `
+                            <div>
+                                <strong>${item.name}</strong><br>
+                                <small>₹${item.price}/day</small>
+                            </div>
+                            <button class="cart-btn-remove" onclick="removeFromCart(${index})">Remove</button>
+                        `;
+                        container.appendChild(div);
+                    });
+                }
+            }
+            
+            // --- PAYMENT LOGIC ---
+            checkoutBtn.addEventListener('click', () => {
+    if (cart.length > 0) {
+        paymentModal.style.display = 'flex';
+
+        // close cart drawer if open
+        const cartPanel = document.getElementById('cart-panel');
+        if (cartPanel.classList.contains('open')) {
+            cartPanel.classList.remove('open');
+        }
+    } else {
+        alert("Your cart is empty. Please add items before proceeding.");
+    }
+});
+
+            window.openPaymentModal = () => {
+                if (cart.length > 0) {
+                    paymentModal.style.display = 'flex'; // Use flex to center the modal content
+                    // Close the cart panel if it's open when opening the modal
+                    if (document.getElementById('cart-panel').classList.contains('open')) {
+                        toggleCart(); 
+                    }
+                } else {
+                    alert("Your cart is empty. Please add items before proceeding to rent.");
+                }
+            };
+
+            window.closePaymentModal = () => {
+                paymentModal.style.display = 'none';
+            };
+
+            window.completeRental = (method) => {
+                // In a real app, you'd integrate with a payment gateway here
+                alert(`Rental Confirmed via ${method}! Items rented: ${cart.map(item => item.name).join(', ')}.`);
+                cart = []; // Clear the cart
+                saveCart();
+                renderCart();
+                closePaymentModal();
+            };
+
+            // Init
+            updateUI();
+            renderCart();
+        });
+    </script>
+</body>
+</html>
