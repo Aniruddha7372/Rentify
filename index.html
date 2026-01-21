@@ -16,6 +16,84 @@
     --accent:#10b981;
 }
 
+.profile-box{
+    max-width:400px;
+    background:#fff;
+    padding:30px;
+    border-radius:16px;
+    box-shadow:0 10px 20px rgba(0,0,0,.08);
+}
+
+.profile-box input,
+.profile-box select{
+    width:100%;
+    padding:12px 14px;
+    margin-bottom:15px;
+    border:2px solid #e5e7eb;
+    border-radius:10px;
+    font-size:15px;
+}
+
+
+/* setting section */
+
+.settings-list{
+    max-width:420px;
+    background:#fff;
+    padding:30px;
+    border-radius:18px;
+    box-shadow:0 10px 20px rgba(0,0,0,.08);
+}
+
+.settings-item{
+    width:100%;
+    padding:14px 16px;
+    margin-bottom:12px;
+    border:2px solid #4f46e5;
+    background:#fff;
+    border-radius:10px;
+    font-size:15px;
+    cursor:pointer;
+    text-align:left;
+}
+
+.settings-item:hover{
+    background:#4f46e5;
+    color:#fff;
+}
+
+.settings-item.logout{
+    border-color:#dc2626;
+    color:#dc2626;
+}
+
+.settings-item.logout:hover{
+    background:#dc2626;
+    color:#fff;
+}
+
+#settings-section{
+    display:none;
+    margin-left:260px;              /* sidebar width */
+    min-height:100vh;
+    background:var(--bg);
+    display:none;
+    flex-direction:column;
+    align-items:center;
+    padding-top:70px;
+    padding-right: 300px;
+}
+
+.settings-list{
+    width:420px;
+    background:#fff;
+    padding:30px;
+    border-radius:20px;
+    box-shadow:0 15px 30px rgba(0,0,0,.12);
+}
+
+
+
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Inter',sans-serif}
 body{background:var(--bg);color:var(--text-main);min-height:100vh}
 
@@ -33,6 +111,34 @@ nav{
     padding:12px 15px;border-radius:10px;display:block;font-weight:500
 }
 .nav-links a.active,.nav-links a:hover{background:#f1f5f9;color:var(--primary)}
+
+
+/* nav my profile */
+
+.profile-menu{
+    position:relative;
+}
+
+#profile-dropdown{
+    display:none;
+    background:#f8fafc;
+    padding:15px;
+    border-radius:12px;
+    margin-top:10px;
+}
+
+#profile-dropdown input,
+#profile-dropdown select{
+    width:100%;
+    padding:8px 10px;
+    margin-bottom:10px;
+    border:1.8px solid #e5e7eb;
+    border-radius:8px;
+    font-size:14px;
+}
+
+
+
 
 /* Layout */
 main{margin-left:260px;padding:40px}
@@ -131,6 +237,41 @@ footer{
     margin-left:260px;padding:20px;
     text-align:center;background:#fff;border-top:1px solid #e2e8f0
 }
+
+
+/* language section */
+
+.language-wrapper{
+    position:relative;
+}
+
+#language-dropdown{
+    display:none;
+    margin-top:10px;
+    background:#f8fafc;
+    padding:10px;
+    border-radius:12px;
+    box-shadow:0 8px 20px rgba(0,0,0,.1);
+}
+
+#language-dropdown button{
+    width:100%;
+    padding:10px;
+    border:none;
+    background:#fff;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:600;
+    margin-bottom:8px;
+}
+
+#language-dropdown button:hover{
+    background:var(--primary);
+    color:#fff;
+}
+
+
+
 </style>
 </head>
 
@@ -139,13 +280,36 @@ footer{
 <nav>
     <div class="logo">Rent<span>ify</span></div>
     <ul class="nav-links">
-        <li><a class="active">🏠 Dashboard</a></li>
-        <li><a href="./My-items.html">📦 My Items</a></li>
-        <li><a href="./browse-items.html">🔍 Browse Items</a></li>
-        <li><a href="#">💬 <span>Messages</span></a></li>
-        <li><a href="#">⚙️ <span>Settings</span></a></li>
+
+        <li><a href="./index.html" onclick="showDashboard()">🏠 Dashboard</a></li>
+
+        <li class="profile-menu">
+    <a href="#" onclick="toggleProfileMenu(event)">😊 My Profile</a>
+
+    <div id="profile-dropdown">
+        <input type="text" placeholder="Customer name">
+        <input type="tel" placeholder="Phone no">
+        <input type="email" placeholder="Email id">
+        <select>
+            <option>Gender</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+        </select>
+
+        <button class="btn-add">Save</button>
+    </div>
+</li>
+
+        
+        <li><a href="./Category.html">🔍 Category</a></li>
+        <li><a href="#" onclick="showSettings()">⚙️ Settings</a></li>
     </ul>
 </nav>
+
+
+
+
 
 <div class="cart-toggle" onclick="toggleCart()">🛒 Cart (<span id="cart-count">0</span>)</div>
 
@@ -168,13 +332,54 @@ footer{
 
 <main>
 
-<div class="stats-grid">
+<!-- <div class="stats-grid">
     <div class="stat-card"><h3>Total Earnings</h3><div class="value">₹12,450</div></div>
     <div class="stat-card"><h3>Active Rentals</h3><div class="value">04</div></div>
     <div class="stat-card"><h3>Trust Score</h3><div class="value">4.9/5</div></div>
+</div> -->
+
+
+<!-- SETTINGS SECTION -->
+
+    <section id="settings-section">
+    <h2 style="margin-bottom:25px;">Settings</h2>
+
+    <div class="settings-list">
+        <button class="settings-item">🛠 Tools</button>
+        <button class="settings-item">📱 Electronics</button>
+        <button class="settings-item">🚗 Transport Assets</button>
+        <button class="settings-item">📦 My Orders</button>
+        <button class="settings-item">📍 Order Tracking</button>
+        <button class="settings-item">💳 Refunds / Payments</button>
+
+        <div class="language-wrapper">
+    <button class="settings-item" onclick="toggleLanguage()">🌐 Languages</button>
+
+    <div id="language-dropdown">
+        <button onclick="setLanguage('en')">English</button>
+        <button onclick="setLanguage('hi')">हिंदी</button>
+        <button onclick="setLanguage('mr')">मराठी</button>
+    </div>
 </div>
 
-<h2>Recommended for you</h2>  <br><br>
+
+        <button class="settings-item">🔔 Notifications</button>
+        <button class="settings-item logout">🚪 Logout</button>
+    </div>
+</section>
+
+
+
+
+
+<section id="dashboard-section">
+    <h2>Recommended for you</h2><br><br>
+
+
+
+    
+
+
 
 <div class="items-grid">
 
@@ -216,10 +421,14 @@ footer{
         <button class="btn-add" onclick="addToCart(4,'Power Drill Kit',150)">Add to Cart</button> 
     </div> 
 </div>
+</div>
 
 
 </div>
+</section>
 </main>
+
+<br><br><br><br><br> 
 
 <footer>Copyright © 2026 Rentify Pvt Ltd. All rights reserved.</footer>
 
@@ -234,6 +443,8 @@ footer{
 </div>
 
 <script>
+
+
 let cart = JSON.parse(localStorage.getItem('rentify_cart')) || [];
 
 function toggleCart(){
@@ -301,6 +512,38 @@ function completeRental(method){
 }
 
 renderCart();
+
+
+//nav my profile 
+
+function toggleProfileMenu(e){
+    e.preventDefault();
+    const dropdown = document.getElementById("profile-dropdown");
+    dropdown.style.display =
+        dropdown.style.display === "block" ? "none" : "block";
+}
+
+
+function showSettings(){
+    document.getElementById("dashboard-section").style.display = "none";
+    document.getElementById("settings-section").style.display = "flex";
+}
+
+
+
+
+//function saved(){
+  //  alert("Information Saved Successfully")
+//}
+
+
+//language section
+
+function toggleLanguage(){
+    const dd = document.getElementById("language-dropdown");
+    dd.style.display = dd.style.display === "block" ? "none" : "block";
+}
+
 </script>
 
 </body>

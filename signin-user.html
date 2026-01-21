@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rentify | User Sign In</title>
+
+<style>
+:root {
+    --brand-primary:#6366f1;
+    --brand-dark:#1e1b4b;
+    --accent-green:#10b981;
+    --glass-bg:rgba(255,255,255,.95);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+    font-family:Inter,system-ui,sans-serif;
+    background:linear-gradient(135deg,#e0e7ff,#f3f4f6);
+    height:100vh;display:flex;align-items:center;justify-content:center;
+}
+.container{
+    background:var(--glass-bg);
+    max-width:420px;width:100%;
+    padding:40px;border-radius:28px;
+    box-shadow:0 20px 40px rgba(0,0,0,.08);
+}
+.header{text-align:center;margin-bottom:32px}
+.logo{font-size:2rem;font-weight:800;color:var(--brand-dark)}
+.logo span{color:var(--brand-primary)}
+.header p{color:#64748b}
+
+.input-group{margin-bottom:20px}
+label{font-size:.85rem;font-weight:600;color:var(--brand-dark)}
+.phone-container{display:flex;gap:10px}
+.country-code{
+    background:#f1f5f9;border:2px solid #e2e8f0;
+    padding:12px;border-radius:12px;font-weight:600
+}
+input{
+    width:100%;padding:14px;
+    border:2px solid #e2e8f0;border-radius:12px;
+    font-size:1rem;
+}
+input:focus{border-color:var(--brand-primary);outline:none}
+
+#otp-area{display:none}
+#sent-status{
+    display:none;margin-bottom:15px;
+    background:#ecfdf5;color:var(--accent-green);
+    padding:10px;border-radius:8px;font-size:.85rem
+}
+
+.btn-main{
+    width:100%;padding:16px;
+    background:var(--brand-primary);
+    color:#fff;border:none;border-radius:12px;
+    font-weight:700;cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1 class="logo">Rent<span>ify</span></h1>
+        <p>User Login with OTP</p>
+    </div>
+
+    <div id="sent-status"></div>
+
+    <form id="authForm">
+
+        <!-- PHONE -->
+        <div id="phone-area" class="input-group">
+            <label>Phone Number</label>
+            <div class="phone-container">
+                <div class="country-code">+91</div>
+                <input type="tel" id="phoneInput" maxlength="10" placeholder="Enter mobile number">
+            </div>
+        </div>
+
+        <!-- OTP -->
+        <div id="otp-area" class="input-group">
+            <label>Verification Code</label>
+            <input type="text" id="otpInput" maxlength="6"
+                   placeholder="Enter OTP"
+                   style="text-align:center;letter-spacing:4px;font-weight:bold">
+        </div>
+
+        <button class="btn-main" id="submitBtn">Continue with OTP</button>
+    </form>
+</div>
+
+
+<!-- Firebase SDK -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-app.js";
+import { getAuth, signInWithPhoneNumber, RecaptchaVerifier } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-auth.js";
+
+/* 🔥 YOUR FIREBASE CONFIG */
+const firebaseConfig = {
+  apiKey: "AIzaSyAf_60F7yyfkqgt-CvgG_FPYzch-_s5TqE",
+  authDomain: "rentify-e0dd2.firebaseapp.com",
+  projectId: "rentify-e0dd2",
+  storageBucket: "rentify-e0dd2.appspot.com",
+  messagingSenderId: "19699315011",
+  appId: "1:19699315011:web:891c73f1774580c2f5bff6"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+/* 🔐 reCAPTCHA (Invisible) */
+window.recaptchaVerifier = new RecaptchaVerifier(auth, 'submitBtn', {
+  size: 'invisible'
+});
+
+/* ELEMENTS */
+const form = document.getElementById("authForm");
+const phoneArea = document.getElementById("phone-area");
+const otpArea = document.getElementById("otp-area");
+const phoneInput = document.getElementById("phoneInput");
+const otpInput = document.getElementById("otpInput");
+const status = document.getElementById("sent-status");
+const submitBtn = document.getElementById("submitBtn");
+
+let confirmationResult = null;
+
+/* 🚀 FORM SUBMIT */
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  /* STEP 1: SEND OTP */
+  if (!confirmationResult) {
+    if (phoneInput.value.length !== 10) {
+      alert("Enter valid 10-digit number");
+      return;
+    }
+
+    const phoneNumber = "+91" + phoneInput.value;
+
+    try {
+      confirmationResult = await signInWithPhoneNumber(
+        auth,
+        phoneNumber,
+        window.recaptchaVerifier
+      );
+
+      status.innerHTML = `✅ OTP sent to <b>${phoneNumber}</b>`;
+      status.style.display = "block";
+      phoneArea.style.display = "none";
+      otpArea.style.display = "block";
+      submitBtn.innerText = "Verify & Login";
+      submitBtn.style.background = "#10b981";
+
+    } catch (error) {
+      alert(error.message);
+    }
+
+  } 
+  /* STEP 2: VERIFY OTP */
+  else {
+    try {
+      await confirmationResult.confirm(otpInput.value);
+
+      alert("✅ Login successful!");
+      window.location.href = "index.html"; // 🔥 AUTO REDIRECT
+
+    } catch (error) {
+      alert("❌ Invalid OTP");
+    }
+  }
+});
+</script>
+
+
+
+
+</body>
+</html>

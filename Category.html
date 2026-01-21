@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Browse Items | Rentify 2026</title>
+    <title>Catgory | Rentify 2026</title>
     <style>
         :root {
             --primary: #6366f1;
@@ -46,6 +46,90 @@
             transition: 0.3s;
         }
         .nav-links a.active, .nav-links a:hover { background: #f1f5f9; color: var(--primary); }
+
+
+
+        /* setting section */
+
+.settings-list{
+    max-width:420px;
+    background:#fff;
+    padding:30px;
+    border-radius:18px;
+    box-shadow:0 10px 20px rgba(0,0,0,.08);
+}
+
+.settings-item{
+    width:100%;
+    padding:14px 16px;
+    margin-bottom:12px;
+    border:2px solid #4f46e5;
+    background:#fff;
+    border-radius:10px;
+    font-size:15px;
+    cursor:pointer;
+    text-align:left;
+}
+
+.settings-item:hover{
+    background:#4f46e5;
+    color:#fff;
+}
+
+.settings-item.logout{
+    border-color:#dc2626;
+    color:#dc2626;
+}
+
+.settings-item.logout:hover{
+    background:#dc2626;
+    color:#fff;
+}
+
+#settings-section{
+    display:none;
+    position:fixed;
+    top:0;
+    left:260px;
+    right:0;
+    bottom:0;
+    padding:40px;
+    background:var(--bg);
+    overflow-y:auto;
+    z-index:50;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+
+/* nav my profile */
+
+.profile-menu{
+    position:relative;
+}
+
+#profile-dropdown{
+    display:none;
+    background:#f8fafc;
+    padding:15px;
+    border-radius:12px;
+    margin-top:10px;
+}
+
+#profile-dropdown input,
+#profile-dropdown select{
+    width:100%;
+    padding:8px 10px;
+    margin-bottom:10px;
+    border:1.8px solid #e5e7eb;
+    border-radius:8px;
+    font-size:14px;
+}
+
+
+
+
 
         /* Layout */
         main { margin-left: 260px; padding: 40px; display: flex; gap: 30px; }
@@ -189,6 +273,49 @@
             main { margin-left: 80px; flex-direction: column; }
             footer { margin-left: 80px; }
         }
+        
+ /*settingsection1*/
+
+        #settings-section{
+    display:none;
+    margin-left:260px;
+    padding:40px;
+    min-height:100vh;
+    background:var(--bg);
+}
+
+/* language section */
+
+.language-wrapper{
+    position:relative;
+}
+
+#language-dropdown{
+    display:none;
+    margin-top:10px;
+    background:#f8fafc;
+    padding:10px;
+    border-radius:12px;
+    box-shadow:0 8px 20px rgba(0,0,0,.1);
+}
+
+#language-dropdown button{
+    width:100%;
+    padding:10px;
+    border:none;
+    background:#fff;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:600;
+    margin-bottom:8px;
+}
+
+#language-dropdown button:hover{
+    background:var(--primary);
+    color:#fff;
+}
+
+
     </style>
 </head>
 <body>
@@ -196,11 +323,33 @@
     <nav>
         <div class="logo">Rent<span>ify</span></div>
         <ul class="nav-links">
-            <li><a href="./index.html">🏠 <span>Dashboard</span></a></li>
-            <li><a href="./My-items.html">📦 <span>My Items</span></a></li>
-            <li><a href="#" class="active">🔍 <span>Browse Items</span></a></li>
-            <li><a href="#">💬 <span>Messages</span></a></li>
-            <li><a href="#">⚙️ <span>Settings</span></a></li>
+
+            <li><a href="./index.html" onclick="showDashboard()">🏠 Dashboard</a></li>
+            
+            <li class="profile-menu">
+    <a href="#" onclick="toggleProfileMenu(event)">😊 My Profile</a>
+
+    <div id="profile-dropdown">
+        <input type="text" placeholder="Customer name">
+        <input type="tel" placeholder="Phone no">
+        <input type="email" placeholder="Email id">
+        <select>
+            <option>Gender</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+        </select>
+
+        <button class="btn-add">Save</button>
+    </div>
+</li>
+
+
+             <li><a href="./Category.html">🔍 Category</a></li>
+            
+            <li><a href="#" onclick="showSettings()">⚙️ Settings</a></li>
+            
+           
         </ul>
     </nav>
 
@@ -215,6 +364,41 @@
         <div id="cart-empty" style="text-align:center; color:var(--text-muted); margin-top:40px;">Your cart is empty</div>
         <button id="checkout-btn" style="display:none; width:100%; padding:15px; background:var(--accent); color:white; border:none; border-radius:12px; margin-top:30px; font-weight:700; cursor:pointer;">Proceed to Rent</button>
     </div>
+
+
+    <!-- SETTINGS SECTION -->
+
+    <section id="settings-section">
+
+    <!-- <button class="settings-item" onclick="backToDashboard()">⬅ Back to Dashboard</button> -->
+
+
+    <h2>Settings</h2><br>
+
+    <div class="settings-list">
+        <button class="settings-item">🛠 Tools</button>
+        <button class="settings-item">📱 Electronics</button>
+        <button class="settings-item">🚗 Transport Assets</button>
+        <button class="settings-item">📦 My Orders</button>
+        <button class="settings-item">📍 Order Tracking</button>
+        <button class="settings-item">💳 Refunds / Payments</button>
+
+        <div class="language-wrapper">
+    <button class="settings-item" onclick="toggleLanguage()">🌐 Languages</button>
+
+    <div id="language-dropdown">
+        <button onclick="setLanguage('en')">English</button>
+        <button onclick="setLanguage('hi')">हिंदी</button>
+        <button onclick="setLanguage('mr')">मराठी</button>
+    </div>
+</div>
+
+
+        <button class="settings-item">🔔 Notifications</button>
+        <button class="settings-item logout">🚪 Logout</button>
+    </div>
+
+    </section>
     
     <!-- Payment Modal Overlay -->
     
@@ -231,6 +415,8 @@
            
         </div>
     </div>
+
+   <section id="dashboard-section">
 
 
     <main>
@@ -338,6 +524,9 @@
             </div>
         </section>
     </main>
+
+    </section>
+
 
     <footer><p class="Copyright">Copyright © 2026 Rentify Pvt Ltd. All rights reserved.</p></footer>
 
@@ -482,6 +671,42 @@
             updateUI();
             renderCart();
         });
+
+
+      
+
+function toggleProfileMenu(e){
+    e.preventDefault();
+    const dropdown = document.getElementById("profile-dropdown");
+    dropdown.style.display =
+        dropdown.style.display === "block" ? "none" : "block";
+}
+
+//settingsection1
+
+function showSettings(){
+    document.getElementById("dashboard-section").style.display = "none";
+    document.getElementById("settings-section").style.display = "block";
+    document.body.style.overflow = "hidden";
+}
+
+//back to dash board
+
+//function backToDashboard(){
+    //document.getElementById("settings-section").style.display = "none";
+   // document.getElementById("dashboard-section").style.display = "block";
+//}
+
+//language section
+
+function toggleLanguage(){
+    const dd = document.getElementById("language-dropdown");
+    dd.style.display = dd.style.display === "block" ? "none" : "block";
+}
+
+
+
+
     </script>
 </body>
 </html>
